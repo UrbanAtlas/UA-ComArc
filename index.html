@@ -1,0 +1,1320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Community Archive · Brgy. Commonwealth</title>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323:wght@400&display=swap" rel="stylesheet">
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+<style>
+:root {
+  --bg:            #0d0a1a;
+  --bg2:           #080614;
+  --panel-bg:      #1a1030;
+  --panel-border:  #3a2860;
+
+  --scr-dark:   #1a0a4a;
+  --scr-mid:    #4a20c8;
+  --scr-light:  #7c50ff;
+  --scr-pale:   #c8b0ff;
+  --scr-cream:  #f0e8ff;
+
+  --warm:        #ff6a00;
+  --warm-dim:    #cc4800;
+  --orange:      #ff8c00;
+  --yellow:      #ffd000;
+  --pink:        #ff3090;
+  --pink-dim:    #c01060;
+  --cyan:        #00e5ff;
+  --cyan-dim:    #00a0cc;
+  --green:       #00ff88;
+  --green-dim:   #00a850;
+  --purple:      #b060ff;
+  --purple-dim:  #7030c0;
+  --gold:        #ffd700;
+  --gold-dim:    #c89400;
+
+  --pixel-black: #050310;
+  --pixel-white: #f0e8ff;
+  --red:         #ff2050;
+  --muted:       #6850a0;
+
+  --font-pixel: 'Press Start 2P', monospace;
+  --font-vt:    'VT323', monospace;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; image-rendering: pixelated; }
+html { scrollbar-color: var(--scr-mid) var(--pixel-black); }
+
+body {
+  font-family: var(--font-vt);
+  background: var(--bg2);
+  min-height: 100vh;
+  overflow-x: hidden;
+  background-image:
+    repeating-linear-gradient(0deg,  transparent, transparent 23px, rgba(76,32,200,0.07) 24px),
+    repeating-linear-gradient(90deg, transparent, transparent 23px, rgba(76,32,200,0.07) 24px);
+}
+
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  background:
+    radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,0.6) 100%),
+    repeating-linear-gradient(
+      to bottom,
+      transparent 0px, transparent 3px,
+      rgba(0,0,0,0.07) 3px, rgba(0,0,0,0.07) 4px
+    );
+  pointer-events: none;
+  z-index: 9999;
+}
+
+/* ── LOADING SCREEN ── */
+#loadScreen {
+  position: fixed; inset: 0;
+  background: #080614;
+  display: flex; align-items: center; justify-content: center;
+  flex-direction: column; gap: 1.5rem;
+  z-index: 10000;
+  transition: opacity 0.4s steps(4);
+}
+#loadScreen.fade { opacity: 0; pointer-events: none; }
+.load-logo {
+  font-family: var(--font-pixel);
+  font-size: clamp(0.45rem, 2.5vw, 0.65rem);
+  color: var(--scr-pale);
+  text-shadow: 2px 2px 0 var(--pixel-black), 0 0 28px rgba(124,80,255,0.8);
+  text-align: center;
+  line-height: 2;
+}
+.load-logo small { color: var(--orange); font-size: clamp(0.28rem, 1.5vw, 0.4rem); display: block; margin-top: 4px; }
+.load-bar-wrap {
+  width: min(200px, 70vw); height: 14px;
+  border: 2px solid var(--scr-mid);
+  box-shadow: 2px 2px 0 var(--pixel-black), 0 0 12px rgba(76,32,200,0.5);
+  background: var(--pixel-black);
+  position: relative;
+}
+.load-bar-fill {
+  height: 100%; width: 0%;
+  background: linear-gradient(90deg, var(--scr-mid), var(--purple), var(--cyan));
+  box-shadow: inset 0 2px 0 rgba(255,255,255,0.3);
+  transition: width 0.08s steps(1);
+}
+.load-label {
+  font-family: var(--font-pixel);
+  font-size: 0.35rem;
+  color: var(--muted);
+  animation: blink 0.8s step-end infinite;
+}
+
+/* ── PIXEL HELPERS ── */
+.pxborder { border: 3px solid var(--pixel-black); box-shadow: 4px 4px 0 var(--pixel-black); }
+.pxborder-sm { border: 2px solid var(--pixel-black); box-shadow: 2px 2px 0 var(--pixel-black); }
+.corner-tl, .corner-tr, .corner-bl, .corner-br {
+  position: absolute; width: 8px; height: 8px;
+  border: 2px solid var(--scr-light); pointer-events: none;
+}
+.corner-tl { top: 3px; left: 3px; border-right: none; border-bottom: none; }
+.corner-tr { top: 3px; right: 3px; border-left: none; border-bottom: none; }
+.corner-bl { bottom: 3px; left: 3px; border-right: none; border-top: none; }
+.corner-br { bottom: 3px; right: 3px; border-left: none; border-top: none; }
+
+/* ── HEADER ── */
+header {
+  background: linear-gradient(180deg, #2a0a50 0%, #120830 100%);
+  border-bottom: 3px solid var(--scr-mid);
+  box-shadow: 0 3px 0 var(--pixel-black), 0 6px 0 var(--purple), 0 7px 0 var(--cyan);
+  height: 52px;
+  padding: 0 1rem;
+  display: flex; align-items: center; justify-content: space-between;
+  position: sticky; top: 0; z-index: 200;
+}
+.logo { display: flex; align-items: center; gap: 10px; }
+.logo-icon {
+  width: 24px; height: 24px;
+  background: var(--scr-dark);
+  border: 2px solid var(--purple);
+  box-shadow: 2px 2px 0 var(--pixel-black), 0 0 8px rgba(176,96,255,0.5);
+  display: flex; align-items: center; justify-content: center;
+  position: relative; flex-shrink: 0;
+}
+.logo-icon::before {
+  content: '';
+  position: absolute; top: 3px; left: 4px;
+  width: 0; height: 0;
+  border-left: 8px solid transparent;
+  border-right: 8px solid transparent;
+  border-bottom: 7px solid var(--purple);
+}
+.logo-icon::after {
+  content: '';
+  position: absolute; bottom: 2px; left: 6px;
+  width: 12px; height: 8px;
+  background: var(--purple-dim);
+  border: 1px solid var(--pixel-black);
+}
+.logo-text {
+  font-family: var(--font-pixel);
+  font-size: clamp(0.38rem, 2vw, 0.6rem);
+  color: var(--scr-pale);
+  text-shadow: 2px 2px 0 var(--pixel-black), 0 0 10px rgba(124,80,255,0.5);
+}
+.logo-text em { color: var(--cyan); font-style: normal; }
+.logo-sub { font-family: var(--font-pixel); font-size: 0.22rem; color: var(--muted); margin-top: 2px; }
+.header-right { display: flex; align-items: center; gap: 0.5rem; }
+.live-badge {
+  font-family: var(--font-pixel);
+  font-size: 0.32rem;
+  color: var(--green);
+  display: flex; align-items: center; gap: 4px;
+  text-shadow: 0 0 8px rgba(0,255,136,0.8);
+}
+.live-dot { width: 5px; height: 5px; background: var(--green); border: 1px solid var(--pixel-black); box-shadow: 0 0 6px var(--green); animation: blink 1.2s step-end infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+
+.admin-badge {
+  background: linear-gradient(135deg, var(--gold), var(--orange));
+  color: var(--pixel-black);
+  font-family: var(--font-pixel);
+  font-size: 0.28rem;
+  padding: 3px 6px;
+  border: 2px solid var(--pixel-black);
+  box-shadow: 2px 2px 0 var(--pixel-black), 0 0 8px rgba(255,215,0,0.6);
+  display: none;
+}
+
+.user-pill {
+  background: var(--scr-dark);
+  border: 2px solid var(--scr-mid);
+  box-shadow: 2px 2px 0 var(--pixel-black), 0 0 8px rgba(76,32,200,0.4);
+  color: var(--pixel-white);
+  font-family: var(--font-pixel);
+  font-size: 0.3rem;
+  padding: 5px 8px;
+  cursor: pointer;
+  display: flex; align-items: center; gap: 4px;
+  transition: all 0.08s;
+}
+.user-pill:hover { transform: translate(-1px,-1px); box-shadow: 3px 3px 0 var(--pixel-black); }
+.user-pill:active { transform: translate(1px,1px); box-shadow: 1px 1px 0 var(--pixel-black); }
+.user-pill .dot { width: 5px; height: 5px; background: var(--cyan); border: 1px solid var(--pixel-black); }
+.user-pill .exit { color: var(--muted); }
+
+/* ── MODAL OVERLAY ── */
+.modal-overlay {
+  display: none;
+  position: fixed; inset: 0;
+  background: rgba(5,3,16,0.92);
+  z-index: 500;
+  align-items: center; justify-content: center;
+  padding: 1rem;
+}
+.modal-overlay.active { display: flex; }
+
+/* ── DIALOGUE PANEL ── */
+.dlg-panel {
+  background: var(--scr-cream);
+  border: 3px solid var(--pixel-black);
+  box-shadow: 6px 6px 0 var(--pixel-black), inset 0 0 0 2px var(--purple), 0 0 30px rgba(124,80,255,0.4);
+  width: 100%; max-width: 360px;
+  position: relative; overflow: hidden;
+  animation: dlgPop 0.12s steps(3);
+  max-height: 90vh;
+  overflow-y: auto;
+}
+@keyframes dlgPop {
+  from { transform: scale(0.92) translateY(12px); opacity: 0; }
+  to   { transform: scale(1) translateY(0); opacity: 1; }
+}
+
+.dlg-titlebar {
+  background: linear-gradient(90deg, var(--scr-dark), #2a0a60);
+  padding: 8px 14px 7px;
+  display: flex; align-items: center; justify-content: space-between;
+  border-bottom: 2px solid var(--pixel-black);
+  position: sticky; top: 0; z-index: 10;
+}
+.dlg-titlebar h2 {
+  font-family: var(--font-pixel);
+  font-size: clamp(0.35rem, 2vw, 0.5rem);
+  color: var(--scr-pale);
+  text-shadow: 1px 1px 0 var(--pixel-black);
+}
+.dlg-titlebar .ver { font-family: var(--font-pixel); font-size: 0.32rem; color: var(--cyan); }
+.dlg-body { padding: 1rem 1.1rem 1.2rem; }
+
+.conn-banner {
+  font-family: var(--font-pixel);
+  font-size: 0.28rem;
+  padding: 5px 8px;
+  margin-bottom: 10px;
+  border: 2px solid var(--pixel-black);
+  text-align: center;
+  background: var(--scr-dark);
+  color: var(--scr-pale);
+  display: block;
+}
+
+/* Tabs */
+.tab-row {
+  display: flex; gap: 0;
+  margin-bottom: 0.9rem;
+  border: 2px solid var(--pixel-black);
+  overflow: hidden;
+  flex-wrap: wrap;
+}
+.tab-btn {
+  flex: 1; padding: 7px 3px;
+  font-family: var(--font-pixel);
+  font-size: clamp(0.25rem, 1.5vw, 0.32rem);
+  background: #d0c8f0;
+  color: var(--pixel-black);
+  border: none; border-right: 2px solid var(--pixel-black);
+  cursor: pointer; transition: background 0.06s;
+  min-width: 60px;
+}
+.tab-btn:last-child { border-right: none; }
+.tab-btn.active { background: var(--scr-dark); color: var(--scr-pale); }
+.tab-btn:hover:not(.active) { background: var(--purple); color: var(--pixel-white); }
+/* highlight guidelines tab for new users */
+.tab-btn.highlight-once {
+  animation: guideHighlight 1s steps(2) 3;
+  background: var(--cyan);
+  color: var(--pixel-black);
+}
+@keyframes guideHighlight {
+  0%,100% { background: var(--cyan); color: var(--pixel-black); }
+  50% { background: var(--green); color: var(--pixel-black); }
+}
+
+.tab-content { display: none; }
+.tab-content.active { display: block; }
+
+/* Inputs */
+.px-label {
+  font-family: var(--font-pixel);
+  font-size: 0.33rem;
+  color: var(--pixel-black);
+  margin-bottom: 4px;
+  display: block;
+}
+.px-input {
+  width: 100%; display: block;
+  border: 2px solid var(--pixel-black);
+  box-shadow: 2px 2px 0 var(--pixel-black);
+  padding: 8px 9px;
+  font-family: var(--font-pixel);
+  font-size: clamp(0.38rem, 2vw, 0.45rem);
+  color: var(--pixel-black);
+  background: var(--scr-cream);
+  outline: none;
+  margin-bottom: 0.55rem;
+  -webkit-appearance: none;
+}
+.px-input:focus { background: #fff; border-color: var(--purple); box-shadow: 2px 2px 0 var(--purple-dim); }
+.px-input::placeholder { color: #9a88cc; font-size: 0.4rem; }
+
+/* Buttons */
+.px-btn {
+  font-family: var(--font-pixel);
+  font-size: clamp(0.35rem, 2vw, 0.45rem);
+  padding: 10px 14px;
+  border: 2px solid var(--pixel-black);
+  box-shadow: 3px 3px 0 var(--pixel-black);
+  cursor: pointer;
+  transition: all 0.07s;
+  display: inline-block; text-align: center;
+  -webkit-tap-highlight-color: transparent;
+}
+.px-btn:hover  { transform: translate(-1px,-1px); box-shadow: 4px 4px 0 var(--pixel-black); }
+.px-btn:active { transform: translate(2px,2px);   box-shadow: 1px 1px 0 var(--pixel-black); }
+.px-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+.px-btn-green  { background: linear-gradient(135deg, var(--scr-mid), var(--purple)); color: var(--scr-pale); width: 100%; margin-top: 0.4rem; }
+.px-btn-gold   { background: linear-gradient(135deg, var(--gold), var(--orange)); color: var(--pixel-black); }
+.px-btn-red    { background: linear-gradient(135deg, var(--red), #c00030); color: #fff; }
+.px-btn-gray   { background: #443366; color: #c0b0e0; font-size: 0.34rem; padding: 6px 10px; }
+.px-btn-rain   { background: linear-gradient(135deg, var(--pink-dim), var(--purple-dim)); color: var(--pixel-white); }
+.px-btn-cyan   { background: linear-gradient(135deg, var(--cyan-dim), var(--scr-mid)); color: var(--pixel-white); }
+.btn-row { display: flex; gap: 8px; margin-top: 0.5rem; }
+.btn-row .px-btn { flex: 1; }
+
+.error-msg {
+  font-family: var(--font-pixel);
+  font-size: 0.32rem;
+  color: var(--red);
+  background: #2a0a18;
+  border: 2px solid var(--red);
+  padding: 5px 8px;
+  margin-top: 0.35rem;
+  display: none;
+}
+.error-msg.show { display: block; }
+
+/* ── GUIDELINES ── */
+.guide-scroll { max-height: 260px; overflow-y: auto; padding-right: 4px; }
+.guide-scroll::-webkit-scrollbar { width: 5px; }
+.guide-scroll::-webkit-scrollbar-track { background: #d0c8f0; }
+.guide-scroll::-webkit-scrollbar-thumb { background: var(--purple); border: 1px solid var(--pixel-black); }
+.guide-rule {
+  margin-bottom: 0.8rem;
+  padding: 8px 10px;
+  background: #e8e0ff;
+  border: 2px solid var(--pixel-black);
+  border-left: 4px solid var(--purple);
+  box-shadow: 2px 2px 0 var(--pixel-black);
+}
+.guide-rule-title {
+  font-family: var(--font-pixel);
+  font-size: 0.3rem;
+  color: var(--pixel-black);
+  margin-bottom: 5px;
+  display: flex; align-items: center; gap: 5px;
+}
+.guide-rule-title .num {
+  background: var(--purple);
+  color: var(--pixel-white);
+  font-family: var(--font-pixel);
+  font-size: 0.26rem;
+  padding: 2px 5px;
+  border: 1px solid var(--pixel-black);
+}
+.guide-rule p {
+  font-family: var(--font-vt);
+  font-size: 0.95rem;
+  color: #3a2060;
+  line-height: 1.4;
+}
+.guide-footer-note {
+  font-family: var(--font-pixel);
+  font-size: 0.26rem;
+  color: var(--red);
+  background: #2a0a18;
+  border: 2px solid var(--red);
+  padding: 6px 8px;
+  margin-top: 0.6rem;
+  text-align: center;
+  line-height: 1.8;
+}
+
+/* ── MAIN LAYOUT ── */
+.container { max-width: 680px; margin: 0 auto; padding: 1rem 0.75rem 3rem; }
+
+/* ── COMPOSE BOX ── */
+.compose-box {
+  background: var(--panel-bg);
+  border: 3px solid var(--pixel-black);
+  box-shadow: 4px 4px 0 var(--pixel-black), inset 0 0 0 1px var(--panel-border), 0 0 20px rgba(76,32,200,0.2);
+  margin-bottom: 1.25rem;
+  overflow: hidden; position: relative;
+}
+.compose-titlebar {
+  background: linear-gradient(90deg, var(--scr-dark) 0%, #2a1060 100%);
+  border-bottom: 2px solid var(--scr-mid);
+  padding: 7px 12px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.compose-titlebar span {
+  font-family: var(--font-pixel);
+  font-size: 0.38rem;
+  color: var(--scr-pale);
+  text-shadow: 1px 1px 0 var(--pixel-black);
+}
+.compose-body { padding: 0.75rem 0.9rem; }
+.compose-textarea {
+  width: 100%; min-height: 80px; resize: none;
+  border: 2px solid var(--scr-mid);
+  box-shadow: inset 2px 2px 0 rgba(0,0,0,0.4);
+  padding: 8px;
+  font-family: var(--font-vt);
+  font-size: 1.15rem;
+  color: var(--scr-pale);
+  background: #0a0620;
+  outline: none; line-height: 1.45;
+  margin-bottom: 0.65rem;
+  -webkit-appearance: none;
+}
+.compose-textarea:focus { background: #120a30; border-color: var(--purple); }
+.compose-textarea::placeholder { color: var(--muted); }
+.compose-footer { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.posting-as { font-family: var(--font-pixel); font-size: 0.28rem; color: var(--muted); flex: 1; }
+.posting-as span { color: var(--cyan); }
+#charCount { font-family: var(--font-pixel); font-size: 0.28rem; color: var(--muted); }
+
+/* ── FEED HEADER ── */
+.view-bar {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 1rem;
+  border-bottom: 3px solid var(--scr-mid);
+  padding-bottom: 0.6rem;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.view-bar h2 {
+  font-family: var(--font-pixel);
+  font-size: clamp(0.38rem, 2.5vw, 0.5rem);
+  color: var(--scr-pale);
+  text-shadow: 2px 2px 0 var(--pixel-black), 0 0 10px rgba(124,80,255,0.6);
+}
+.view-bar h2::after { content: ' ▼'; font-size: 0.38rem; color: var(--cyan); }
+.filter-row { display: flex; gap: 6px; flex-shrink: 0; }
+
+/* ── POST CARDS ── */
+.posts { display: flex; flex-direction: column; gap: 0.8rem; }
+
+.post-card {
+  background: var(--panel-bg);
+  border: 2px solid var(--pixel-black);
+  box-shadow: 4px 4px 0 var(--pixel-black);
+  overflow: hidden;
+  animation: cardSlide 0.15s steps(3);
+  transition: transform 0.08s, box-shadow 0.08s;
+  position: relative;
+}
+.post-card:hover { transform: translate(-2px,-2px); box-shadow: 6px 6px 0 var(--pixel-black); }
+.post-card::before {
+  content: '';
+  position: absolute; left: 0; top: 0; bottom: 0;
+  width: 3px;
+}
+.post-card.card-normal::before { background: var(--purple); }
+.post-card.card-admin::before  { background: linear-gradient(to bottom, var(--gold), var(--orange)); }
+
+@keyframes cardSlide {
+  from { transform: translateX(-6px); opacity: 0; }
+  to   { transform: translateX(0); opacity: 1; }
+}
+
+.post-header {
+  background: linear-gradient(90deg, #120830 0%, var(--panel-bg) 100%);
+  padding: 7px 10px 7px 14px;
+  display: flex; align-items: center; gap: 8px;
+  border-bottom: 1px solid var(--scr-mid);
+  flex-wrap: wrap;
+}
+.post-avatar {
+  width: 28px; height: 28px;
+  border: 2px solid var(--pixel-black);
+  box-shadow: 1px 1px 0 var(--pixel-black);
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-pixel);
+  font-size: 0.38rem;
+  color: var(--pixel-white);
+  flex-shrink: 0;
+}
+.post-name-block { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+.post-username {
+  font-family: var(--font-pixel);
+  font-size: clamp(0.35rem, 2vw, 0.42rem);
+  color: var(--scr-pale);
+  cursor: pointer;
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+  transition: color 0.1s, border-color 0.1s;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.post-username:hover { color: var(--cyan); border-color: var(--cyan-dim); }
+.post-username.is-admin { color: var(--gold); text-shadow: 0 0 8px rgba(255,215,0,0.6); }
+.post-username.is-admin:hover { color: var(--orange); }
+.admin-tag {
+  font-family: var(--font-pixel);
+  font-size: 0.22rem;
+  color: var(--pixel-black);
+  background: linear-gradient(135deg, var(--gold), var(--orange));
+  padding: 1px 4px;
+  border: 1px solid var(--pixel-black);
+  box-shadow: 1px 1px 0 var(--pixel-black);
+  display: inline-block;
+  line-height: 1.5;
+}
+.post-timestamp {
+  font-family: var(--font-pixel);
+  font-size: 0.28rem;
+  color: var(--muted);
+  margin-left: auto;
+  flex-shrink: 0;
+}
+.post-body-wrap { padding: 9px 12px 9px 14px; }
+.post-body {
+  font-family: var(--font-vt);
+  font-size: 1.2rem;
+  color: var(--scr-pale);
+  line-height: 1.5;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.post-footer {
+  background: rgba(0,0,0,0.3);
+  padding: 5px 10px 5px 14px;
+  display: flex; align-items: center; justify-content: flex-end;
+  border-top: 1px solid var(--scr-dark);
+}
+.post-actions { display: flex; gap: 5px; }
+
+/* ── LOADING / EMPTY ── */
+.loading {
+  text-align: center; padding: 3rem 1rem;
+  color: var(--scr-pale);
+  font-family: var(--font-pixel);
+  font-size: 0.42rem;
+  display: flex; flex-direction: column; align-items: center; gap: 1.2rem;
+}
+.sprite-loader {
+  width: 24px; height: 24px;
+  background: var(--scr-dark);
+  border: 2px solid var(--purple);
+  position: relative;
+  box-shadow: 0 0 12px rgba(124,80,255,0.6);
+  animation: walkBob 0.5s steps(2) infinite;
+}
+.sprite-loader::before {
+  content: '';
+  position: absolute; top: 2px; left: 5px;
+  width: 10px; height: 10px;
+  background: var(--purple);
+  border: 1px solid var(--pixel-black);
+  border-radius: 2px;
+}
+.sprite-loader::after {
+  content: '';
+  position: absolute; bottom: 2px; left: 4px;
+  width: 6px; height: 5px;
+  background: var(--cyan);
+  border: 1px solid var(--pixel-black);
+  animation: walkLegs 0.35s steps(2) infinite;
+}
+@keyframes walkBob  { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+@keyframes walkLegs { 0%,100% { left: 4px; }  50% { left: 12px; } }
+
+.empty-state {
+  text-align: center; padding: 2.5rem 1rem;
+  font-family: var(--font-pixel);
+  font-size: 0.38rem;
+  color: var(--muted);
+}
+.empty-icon { font-size: 1.8rem; margin-bottom: 0.75rem; display: block; opacity: 0.5; }
+
+/* ── DIALOGUE TOAST ── */
+.dialog-box {
+  position: fixed; bottom: 1.5rem; left: 50%;
+  transform: translateX(-50%) translateY(80px);
+  background: var(--scr-cream);
+  border: 3px solid var(--pixel-black);
+  box-shadow: 4px 4px 0 var(--pixel-black), inset 0 0 0 1px var(--purple), 0 0 20px rgba(124,80,255,0.5);
+  padding: 10px 16px;
+  font-family: var(--font-pixel);
+  font-size: 0.38rem;
+  color: var(--pixel-black);
+  max-width: min(300px, 90vw);
+  width: max-content;
+  text-align: center;
+  z-index: 800;
+  transition: transform 0.18s steps(4);
+  line-height: 1.9;
+}
+.dialog-box::after {
+  content: '▼';
+  position: absolute; bottom: -14px; right: 14px;
+  color: var(--pixel-black);
+  font-size: 0.55rem;
+  animation: blink 0.7s step-end infinite;
+}
+.dialog-box.show { transform: translateX(-50%) translateY(0); }
+
+/* ── WARN MODAL ── */
+#warnModal .dlg-panel { max-width: 300px; }
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar { width: 7px; }
+::-webkit-scrollbar-track { background: var(--pixel-black); }
+::-webkit-scrollbar-thumb { background: var(--scr-mid); border: 1px solid var(--pixel-black); }
+
+/* ── SUNSET SCENERY BANNER ── */
+.scenery-banner {
+  width: 100%;
+  position: relative;
+  overflow: hidden;
+  height: 140px;
+  background: linear-gradient(to bottom, #0d0030 0%, #3a0070 20%, #7a00c0 40%, #c010a0 55%, #e84020 70%, #ff8000 85%, #ffd000 100%);
+  border-bottom: 4px solid var(--pixel-black);
+  box-shadow: 0 4px 0 var(--purple);
+  image-rendering: pixelated;
+}
+
+/* ── FOOTER ── */
+.site-footer {
+  text-align: center;
+  padding: 1.5rem 1rem 2.5rem;
+  font-family: var(--font-pixel);
+  font-size: 0.28rem;
+  color: var(--muted);
+  border-top: 2px solid var(--scr-mid);
+  line-height: 2.5;
+}
+.site-footer span { color: var(--purple); }
+
+/* ── MOBILE TOUCH IMPROVEMENTS ── */
+@media (max-width: 480px) {
+  header { height: 48px; padding: 0 0.75rem; }
+  .container { padding: 0.75rem 0.6rem 3rem; }
+  .live-badge { display: none; }
+  .compose-body { padding: 0.6rem 0.75rem; }
+  .post-header { padding: 6px 8px 6px 12px; }
+  .post-body-wrap { padding: 8px 10px 8px 12px; }
+  .filter-row .px-btn { font-size: 0.28rem; padding: 5px 7px; }
+  .view-bar h2 { font-size: 0.38rem; }
+}
+</style>
+</head>
+<body>
+
+<!-- LOADING SCREEN -->
+<div id="loadScreen">
+  <div class="load-logo">
+    KOMUNIDAD ARCHIVE
+    <small>Brgy. Commonwealth · QC</small>
+  </div>
+  <div class="load-bar-wrap"><div class="load-bar-fill" id="loadBar"></div></div>
+  <div class="load-label">LOADING...</div>
+</div>
+
+<!-- AUTH MODAL -->
+<div class="modal-overlay active" id="authModal">
+  <div class="dlg-panel">
+    <div class="corner-tl"></div><div class="corner-tr"></div>
+    <div class="corner-bl"></div><div class="corner-br"></div>
+    <div class="dlg-titlebar">
+      <h2>▶ COMMUNITY ARCHIVE</h2>
+      <span class="ver">v1.3</span>
+    </div>
+    <div class="dlg-body">
+      <div class="conn-banner" id="connBanner">CONNECTING...</div>
+      <div class="tab-row">
+        <button class="tab-btn active" onclick="switchTab('login')">LOG IN</button>
+        <button class="tab-btn" onclick="switchTab('signup')">SIGN UP</button>
+        <button class="tab-btn" id="guideTabBtn" onclick="switchTab('guidelines')">RULES</button>
+        <button class="tab-btn" onclick="switchTab('admin')">ADMIN</button>
+      </div>
+
+      <!-- Login -->
+      <div class="tab-content active" id="tab-login">
+        <label class="px-label">▷ USERNAME</label>
+        <input class="px-input" id="loginUser" placeholder="Username..." maxlength="24" autocomplete="off"/>
+        <label class="px-label">▷ PASSWORD</label>
+        <input class="px-input" type="password" id="loginPass" placeholder="Password..." autocomplete="off"/>
+        <div class="error-msg" id="loginError">!</div>
+        <button class="px-btn px-btn-green" id="loginBtn" onclick="doLogin()">▶ ENTER ARCHIVE</button>
+      </div>
+
+      <!-- Signup -->
+      <div class="tab-content" id="tab-signup">
+        <label class="px-label">▷ USERNAME</label>
+        <input class="px-input" id="signupUser" placeholder="Choose username..." maxlength="24" autocomplete="off"/>
+        <label class="px-label">▷ PASSWORD</label>
+        <input class="px-input" type="password" id="signupPass" placeholder="Choose password..." autocomplete="off"/>
+        <label class="px-label">▷ CONFIRM PASSWORD</label>
+        <input class="px-input" type="password" id="signupConfirm" placeholder="Repeat password..." autocomplete="off"/>
+        <div class="error-msg" id="signupError">!</div>
+        <button class="px-btn px-btn-green" id="signupBtn" onclick="doSignup()">▶ CREATE ACCOUNT</button>
+      </div>
+
+      <!-- Guidelines -->
+      <div class="tab-content" id="tab-guidelines">
+        <div class="guide-scroll">
+          <div class="guide-rule">
+            <div class="guide-rule-title"><span class="num">1</span> BE RESPECTFUL</div>
+            <p>Treat all members with kindness and respect. Harassment, bullying, discrimination, or personal attacks will not be tolerated.</p>
+          </div>
+          <div class="guide-rule">
+            <div class="guide-rule-title"><span class="num">2</span> NO INAPPROPRIATE CONTENT</div>
+            <p>Do not post content that is offensive, explicit, violent, or otherwise inappropriate. This includes hate speech, sexual content, and graphic material.</p>
+          </div>
+          <div class="guide-rule">
+            <div class="guide-rule-title"><span class="num">3</span> STAY ON TOPIC</div>
+            <p>Keep discussions relevant to the purpose of the forum. Avoid spamming or posting unrelated content.</p>
+          </div>
+          <div class="guide-rule">
+            <div class="guide-rule-title"><span class="num">4</span> NO SPAM OR ADVERTISING</div>
+            <p>Do not promote products, services, social media accounts, or external links unless directly relevant to the discussion.</p>
+          </div>
+          <div class="guide-rule">
+            <div class="guide-rule-title"><span class="num">5</span> PROTECT PRIVACY</div>
+            <p>Do not share personal information such as phone numbers, addresses, passwords, or private details about yourself or others.</p>
+          </div>
+          <div class="guide-rule">
+            <div class="guide-rule-title"><span class="num">6</span> BE HELPFUL & CONSTRUCTIVE</div>
+            <p>Aim to contribute positively. Provide helpful feedback, share useful information, and encourage healthy discussion.</p>
+          </div>
+          <div class="guide-rule">
+            <div class="guide-rule-title"><span class="num">7</span> FOLLOW MODERATOR INSTRUCTIONS</div>
+            <p>Moderators may remove posts or take action if guidelines are violated. Please respect their decisions to keep the community safe.</p>
+          </div>
+          <div class="guide-footer-note">
+            ⚠ FAILURE TO FOLLOW THESE GUIDELINES MAY RESULT IN CONTENT REMOVAL, SUSPENSION, OR PERMANENT BAN.
+          </div>
+        </div>
+        <button class="px-btn px-btn-cyan" style="width:100%;margin-top:0.75rem" onclick="switchTab('signup')">▶ I UNDERSTAND — SIGN UP</button>
+      </div>
+
+      <!-- Admin -->
+      <div class="tab-content" id="tab-admin">
+        <div id="adminStep1">
+          <label class="px-label">▷ ADMIN PASSWORD</label>
+          <input class="px-input" type="password" id="adminPass" placeholder="Admin code..." autocomplete="off"/>
+          <div class="error-msg" id="adminPassError">!</div>
+          <button class="px-btn px-btn-gold" style="width:100%;margin-top:0.4rem" onclick="doAdminPass()">▶ VERIFY</button>
+        </div>
+        <div id="adminStep2" style="display:none">
+          <label class="px-label">▷ ADMIN USERNAME</label>
+          <input class="px-input" id="adminUser" placeholder="Admin name..." maxlength="24" autocomplete="off"/>
+          <div class="error-msg" id="adminUserError">!</div>
+          <button class="px-btn px-btn-gold" style="width:100%;margin-top:0.4rem" onclick="doAdminLogin()">▶ LOGIN AS ADMIN</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- WARN MODAL -->
+<div class="modal-overlay" id="warnModal">
+  <div class="dlg-panel" style="max-width:300px">
+    <div class="corner-tl"></div><div class="corner-tr"></div>
+    <div class="corner-bl"></div><div class="corner-br"></div>
+    <div class="dlg-titlebar"><h2>⚠ ISSUE WARNING</h2></div>
+    <div class="dlg-body">
+      <div class="conn-banner" id="warnTargetInfo" style="background:#2a0a18;border-color:var(--red);color:#f0a0a0">TARGET: ---</div>
+      <label class="px-label">▷ REASON</label>
+      <input class="px-input" id="warnReason" placeholder="Reason..." maxlength="100"/>
+      <div class="btn-row" style="margin-top:0.75rem">
+        <button class="px-btn px-btn-red" onclick="doWarn()">▶ WARN</button>
+        <button class="px-btn px-btn-gray" onclick="closeWarnModal()">✕ CANCEL</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- HEADER -->
+<header>
+  <div class="logo">
+    <div class="logo-icon"></div>
+    <div>
+      <div class="logo-text">COMMUNITY <em>ARCHIVE</em></div>
+      <div class="logo-sub">BRY. COMMONWEALTH · QC</div>
+    </div>
+  </div>
+  <div class="header-right">
+    <div class="live-badge"><div class="live-dot"></div>LIVE</div>
+    <div class="admin-badge" id="adminBadge" style="display:none">★ ADMIN</div>
+    <div class="user-pill" onclick="doLogout()">
+      <div class="dot"></div>
+      <span id="headerUsername">---</span>
+      <span class="exit">· EXIT</span>
+    </div>
+  </div>
+</header>
+
+<!-- SUNSET SCENERY BANNER (vibrant purple/blue/orange gradient) -->
+<div class="scenery-banner">
+  <svg width="100%" height="140" viewBox="0 0 800 140" preserveAspectRatio="xMidYMax meet" xmlns="http://www.w3.org/2000/svg" style="position:absolute;bottom:0;left:0;width:100%;image-rendering:pixelated">
+    <!-- Sky bands — vivid purple-to-orange sunset -->
+    <rect x="0" y="0"  width="800" height="8" fill="#0d0030"/>
+    <rect x="0" y="8"  width="800" height="8" fill="#200058"/>
+    <rect x="0" y="16" width="800" height="8" fill="#3a0078"/>
+    <rect x="0" y="24" width="800" height="8" fill="#6000a0"/>
+    <rect x="0" y="32" width="800" height="8" fill="#9010c0"/>
+    <rect x="0" y="40" width="800" height="8" fill="#c020a0"/>
+    <rect x="0" y="48" width="800" height="8" fill="#e03060"/>
+    <rect x="0" y="56" width="800" height="8" fill="#f05020"/>
+    <rect x="0" y="64" width="800" height="8" fill="#f87000"/>
+    <rect x="0" y="72" width="800" height="8" fill="#f89000"/>
+    <rect x="0" y="80" width="800" height="8" fill="#f8b000"/>
+    <rect x="0" y="88" width="800" height="8" fill="#fcd000"/>
+    <rect x="0" y="96" width="800" height="8" fill="#ffe060"/>
+    <!-- Glowing sun -->
+    <ellipse cx="400" cy="100" rx="38" ry="20" fill="#ffee44" opacity="0.5"/>
+    <ellipse cx="400" cy="100" rx="30" ry="15" fill="#ffee44"/>
+    <ellipse cx="400" cy="100" rx="22" ry="11" fill="#fff488"/>
+    <!-- Star dots -->
+    <rect x="50"  y="6"  width="2" height="2" fill="#e0c0ff" opacity="0.9"/>
+    <rect x="120" y="12" width="2" height="2" fill="#c0e0ff" opacity="0.8"/>
+    <rect x="200" y="4"  width="2" height="2" fill="#e0c0ff" opacity="0.9"/>
+    <rect x="300" y="10" width="2" height="2" fill="#ffffff" opacity="0.7"/>
+    <rect x="490" y="6"  width="2" height="2" fill="#e0c0ff" opacity="0.8"/>
+    <rect x="580" y="14" width="2" height="2" fill="#c0e0ff" opacity="0.7"/>
+    <rect x="700" y="8"  width="2" height="2" fill="#ffffff" opacity="0.9"/>
+    <rect x="750" y="18" width="2" height="2" fill="#e0c0ff" opacity="0.7"/>
+    <!-- Silhouette hills -->
+    <polygon points="0,108 60,76 120,92 180,68 240,84 290,70 340,88 380,72 420,80 460,66 510,82 560,72 610,86 660,74 720,88 780,76 800,84 800,108" fill="#1a0040" opacity="0.9"/>
+    <!-- Ground -->
+    <rect x="0" y="104" width="800" height="36" fill="#0d0028"/>
+    <rect x="0" y="114" width="800" height="4"  fill="#1a0040"/>
+    <!-- Buildings left -->
+    <rect x="30"  y="90" width="24" height="18" fill="#120030"/>
+    <rect x="28"  y="88" width="28" height="4"  fill="#0a001a"/>
+    <rect x="34"  y="93" width="4" height="4" fill="#b060ff" opacity="0.8"/>
+    <rect x="42"  y="93" width="4" height="4" fill="#00e5ff" opacity="0.7"/>
+    <rect x="60"  y="80" width="20" height="28" fill="#180038"/>
+    <rect x="58"  y="78" width="24" height="4"  fill="#0a001a"/>
+    <rect x="64"  y="84" width="4" height="4" fill="#ffd700" opacity="0.9"/>
+    <rect x="72"  y="84" width="4" height="4" fill="#b060ff" opacity="0.7"/>
+    <rect x="64"  y="92" width="4" height="4" fill="#00e5ff" opacity="0.8"/>
+    <rect x="72"  y="92" width="4" height="4" fill="#ffd700" opacity="0.6"/>
+    <!-- Tall tower left -->
+    <rect x="110" y="60" width="12" height="46" fill="#0e0028"/>
+    <rect x="108" y="58" width="16" height="4"  fill="#080018"/>
+    <rect x="114" y="64" width="4" height="4" fill="#b060ff" opacity="0.9"/>
+    <rect x="114" y="72" width="4" height="4" fill="#00e5ff" opacity="0.8"/>
+    <rect x="114" y="80" width="4" height="4" fill="#ffd700" opacity="0.9"/>
+    <rect x="114" y="88" width="4" height="4" fill="#b060ff" opacity="0.5"/>
+    <rect x="115" y="52" width="2" height="8"  fill="#ff3090" opacity="0.9"/>
+    <rect x="114" y="50" width="4" height="2"  fill="#ff3090"/>
+    <!-- Water tower -->
+    <rect x="150" y="80" width="4" height="24" fill="#0a0018"/>
+    <polygon points="144,80 162,80 158,70 148,70" fill="#1a0038"/>
+    <rect x="146" y="68" width="12" height="4" fill="#260050"/>
+    <!-- House cluster center-left -->
+    <rect x="170" y="90" width="20" height="18" fill="#120030"/>
+    <polygon points="170,90 180,80 190,90" fill="#200050"/>
+    <rect x="178" y="94" width="4" height="14" fill="#0a001a"/>
+    <rect x="172" y="92" width="4" height="4" fill="#b060ff" opacity="0.8"/>
+    <rect x="184" y="92" width="4" height="4" fill="#ffd700" opacity="0.9"/>
+    <!-- Center tall building -->
+    <rect x="230" y="72" width="18" height="36" fill="#180040"/>
+    <rect x="228" y="70" width="22" height="4"  fill="#0e0028"/>
+    <rect x="233" y="76" width="4" height="4" fill="#b060ff" opacity="0.9"/>
+    <rect x="241" y="76" width="4" height="4" fill="#00e5ff" opacity="0.8"/>
+    <rect x="233" y="84" width="4" height="4" fill="#ffd700" opacity="0.9"/>
+    <rect x="241" y="84" width="4" height="4" fill="#b060ff" opacity="0.7"/>
+    <rect x="233" y="92" width="4" height="4" fill="#00e5ff" opacity="0.8"/>
+    <!-- Trees center-left -->
+    <rect x="270" y="90" width="8" height="18" fill="#0a0020"/>
+    <polygon points="266,90 274,72 282,90" fill="#120030"/>
+    <polygon points="268,84 274,68 280,84" fill="#1a0040"/>
+    <rect x="290" y="92" width="8" height="16" fill="#0a0020"/>
+    <polygon points="286,92 294,76 302,92" fill="#120030"/>
+    <!-- Center-right houses -->
+    <rect x="430" y="92" width="18" height="16" fill="#100028"/>
+    <polygon points="430,92 439,82 448,92" fill="#1c0040"/>
+    <rect x="437" y="96" width="4" height="12" fill="#08000f"/>
+    <rect x="432" y="94" width="4" height="4" fill="#ffd700" opacity="0.8"/>
+    <rect x="450" y="92" width="16" height="16" fill="#120030"/>
+    <polygon points="450,92 458,84 466,92" fill="#1c0040"/>
+    <rect x="456" y="96" width="4" height="12" fill="#08000f"/>
+    <rect x="452" y="94" width="4" height="4" fill="#b060ff" opacity="0.8"/>
+    <!-- Mid tower right -->
+    <rect x="510" y="68" width="14" height="40" fill="#140030"/>
+    <rect x="508" y="66" width="18" height="4"  fill="#0a001a"/>
+    <rect x="513" y="72" width="4" height="4" fill="#00e5ff" opacity="0.9"/>
+    <rect x="513" y="80" width="4" height="4" fill="#ffd700" opacity="0.8"/>
+    <rect x="513" y="88" width="4" height="4" fill="#b060ff" opacity="0.7"/>
+    <rect x="516" y="60" width="2" height="8"  fill="#ff3090" opacity="0.9"/>
+    <!-- Trees right -->
+    <rect x="580" y="90" width="8" height="18" fill="#0a0020"/>
+    <polygon points="576,90 584,72 592,90" fill="#110028"/>
+    <polygon points="578,84 584,68 590,84" fill="#1a0040"/>
+    <rect x="600" y="92" width="8" height="16" fill="#0a0020"/>
+    <polygon points="596,92 604,76 612,92" fill="#120030"/>
+    <!-- Far right buildings -->
+    <rect x="660" y="74" width="16" height="32" fill="#160038"/>
+    <rect x="658" y="72" width="20" height="4"  fill="#0a001a"/>
+    <rect x="663" y="78" width="4" height="4" fill="#b060ff" opacity="0.9"/>
+    <rect x="671" y="78" width="4" height="4" fill="#ffd700" opacity="0.7"/>
+    <rect x="663" y="86" width="4" height="4" fill="#00e5ff" opacity="0.9"/>
+    <rect x="720" y="60" width="12" height="46" fill="#0e0028"/>
+    <rect x="718" y="58" width="16" height="4"  fill="#080018"/>
+    <rect x="724" y="64" width="4" height="4" fill="#b060ff" opacity="0.9"/>
+    <rect x="724" y="72" width="4" height="4" fill="#00e5ff" opacity="0.8"/>
+    <rect x="724" y="80" width="4" height="4" fill="#ffd700" opacity="0.9"/>
+    <rect x="725" y="52" width="2" height="8"  fill="#ff3090" opacity="0.9"/>
+    <rect x="724" y="50" width="4" height="2"  fill="#ff3090"/>
+    <!-- Birds -->
+    <path d="M160 34 L163 31 L166 34" stroke="#0a001a" stroke-width="1.5" fill="none" opacity="0.7"/>
+    <path d="M168 32 L171 29 L174 32" stroke="#0a001a" stroke-width="1.5" fill="none" opacity="0.7"/>
+    <path d="M560 28 L563 25 L566 28" stroke="#0a001a" stroke-width="1.5" fill="none" opacity="0.6"/>
+    <!-- Ground glow -->
+    <rect x="0" y="104" width="800" height="4"  fill="#8000ff" opacity="0.2"/>
+    <rect x="300" y="104" width="200" height="8" fill="#ffd700" opacity="0.1"/>
+    <!-- Road markings -->
+    <rect x="100" y="120" width="30" height="3" fill="#3a0080" opacity="0.5"/>
+    <rect x="200" y="120" width="30" height="3" fill="#3a0080" opacity="0.5"/>
+    <rect x="380" y="120" width="40" height="3" fill="#3a0080" opacity="0.5"/>
+    <rect x="500" y="120" width="30" height="3" fill="#3a0080" opacity="0.5"/>
+    <rect x="640" y="120" width="30" height="3" fill="#3a0080" opacity="0.5"/>
+  </svg>
+</div>
+
+<!-- MAIN -->
+<div class="container">
+  <!-- Compose -->
+  <div class="compose-box">
+    <div class="corner-tl" style="border-color:var(--purple)"></div>
+    <div class="corner-tr" style="border-color:var(--purple)"></div>
+    <div class="corner-bl" style="border-color:var(--purple)"></div>
+    <div class="corner-br" style="border-color:var(--purple)"></div>
+    <div class="compose-titlebar">
+      <span>▶ NEW POST</span>
+      <span id="charCount" style="color:var(--muted)">0/280</span>
+    </div>
+    <div class="compose-body">
+      <textarea class="compose-textarea" id="postInput"
+        placeholder="What's on your mind?..." maxlength="280"></textarea>
+      <div class="compose-footer">
+        <div class="posting-as">POSTING AS <span id="composeUsername">---</span></div>
+        <button class="px-btn px-btn-green" id="postBtn" onclick="doSubmit()"
+          style="font-size:0.36rem;padding:8px 12px;width:auto;margin-top:0">POST ▶</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Feed -->
+  <div class="view-bar">
+    <h2 id="feedTitle">ALL POSTS</h2>
+    <div class="filter-row">
+      <button class="px-btn px-btn-rain" id="myPostsBtn" onclick="doToggleMine()"
+        style="font-size:0.3rem;padding:5px 8px">MY POSTS</button>
+      <button class="px-btn px-btn-gray" id="clearFilterBtn" onclick="doClearFilter()"
+        style="display:none;font-size:0.3rem;padding:5px 8px">◀ ALL</button>
+    </div>
+  </div>
+
+  <div class="posts" id="postsContainer">
+    <div class="loading">
+      <div class="sprite-loader"></div>
+      <span>LOADING...</span>
+    </div>
+  </div>
+</div>
+
+<!-- Footer -->
+<footer class="site-footer">
+  COMMUNITY ARCHIVE · PATCH <span>1.3</span> · BRY. COMMONWEALTH<br>
+  QUEZON CITY · METRO MANILA · PILIPINAS
+</footer>
+
+<div class="dialog-box" id="dialogBox"></div>
+
+<script>
+// ── Loading bar ──
+(function(){
+  var bar=document.getElementById("loadBar");
+  var pct=0;
+  var iv=setInterval(function(){
+    pct+=Math.floor(Math.random()*18)+4;
+    if(pct>=100){ pct=100; clearInterval(iv);
+      setTimeout(function(){
+        document.getElementById("loadScreen").classList.add("fade");
+        setTimeout(function(){document.getElementById("loadScreen").style.display="none";},450);
+      },400);
+    }
+    bar.style.width=pct+"%";
+  },120);
+})();
+
+// ── Firebase ──
+var firebaseConfig = {
+  apiKey:            "AIzaSyCHdPje41cr4GQPR1FDPLW7BLWE9UJvJdg",
+  authDomain:        "archive-forum.firebaseapp.com",
+  databaseURL:       "https://archive-forum-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId:         "archive-forum",
+  storageBucket:     "archive-forum.firebasestorage.app",
+  messagingSenderId: "618978096207",
+  appId:             "1:618978096207:web:16e6919a48a1689cd4663a"
+};
+
+var ADMIN_PW  = "AdminUnlock8126";
+var MAX_WARN  = 3;
+var ADMIN_USERS_KEY = "ca_admin_users";
+var currentUser = null;
+var isAdmin     = false;
+var filterUser  = null;
+var allPosts    = [];
+var adminUsers  = [];
+var warnTarget  = null;
+var db, usersRef, postsRef, adminRef;
+
+function setBanner(msg, bg, col) {
+  var b=document.getElementById("connBanner");
+  b.textContent=msg;
+  b.style.background=bg||"var(--scr-dark)";
+  b.style.color=col||"var(--scr-pale)";
+  b.style.display="block";
+}
+
+window.onload=function(){
+  setBanner("CONNECTING...","var(--scr-dark)","var(--scr-pale)");
+  try {
+    if(!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+    db=firebase.database();
+    usersRef=db.ref("users");
+    postsRef=db.ref("posts");
+    adminRef=db.ref("admins");
+  } catch(e){
+    setBanner("INIT ERROR: "+e.message,"#2a0018","#ffaaaa"); return;
+  }
+  // Load admin list
+  adminRef.on("value",function(snap){
+    adminUsers=[];
+    if(snap.exists()) snap.forEach(function(c){ adminUsers.push(c.val()); });
+  });
+  db.ref(".info/connected").on("value",function(snap){
+    if(snap.val()===true){
+      setBanner("CONNECTED ✓","#0a1a0a","var(--green)");
+      setTimeout(function(){document.getElementById("connBanner").style.display="none";},2000);
+    } else {
+      setBanner("OFFLINE — CHECK NETWORK","#2a0018","#ff8080");
+    }
+  });
+  postsRef.orderByChild("timestamp").on("value",function(snap){
+    allPosts=[];
+    snap.forEach(function(c){ allPosts.push(Object.assign({id:c.key},c.val())); });
+    allPosts.reverse();
+    renderPosts();
+  },function(err){
+    setBanner("ERROR: "+err.message,"#2a0018","#ff8080");
+  });
+};
+
+function safeKey(u){ return u.toLowerCase().replace(/[^a-z0-9_]/g,"_"); }
+function showErr(id,msg){ var e=document.getElementById(id); e.textContent=msg; e.classList.add("show"); }
+function clearErr(id){ document.getElementById(id).classList.remove("show"); }
+
+function switchTab(tab){
+  ["login","signup","guidelines","admin"].forEach(function(t){
+    document.getElementById("tab-"+t).classList.toggle("active",t===tab);
+  });
+  document.querySelectorAll(".tab-btn").forEach(function(b,i){
+    b.classList.toggle("active",["login","signup","guidelines","admin"][i]===tab);
+  });
+}
+
+// Highlight guidelines tab for new signup users
+function highlightGuidelinesTab(){
+  var btn=document.getElementById("guideTabBtn");
+  btn.classList.add("highlight-once");
+  setTimeout(function(){ btn.classList.remove("highlight-once"); }, 4000);
+}
+
+function doSignup(){
+  var user=document.getElementById("signupUser").value.trim();
+  var pass=document.getElementById("signupPass").value;
+  var conf=document.getElementById("signupConfirm").value;
+  clearErr("signupError");
+  if(!user||user.length<3)           { showErr("signupError","! USERNAME MIN 3 CHARS"); return; }
+  if(!/^[a-zA-Z0-9_]+$/.test(user)) { showErr("signupError","! LETTERS/NUMBERS/_ ONLY"); return; }
+  if(!pass||pass.length<4)           { showErr("signupError","! PASSWORD MIN 4 CHARS"); return; }
+  if(pass!==conf)                    { showErr("signupError","! PASSWORDS DO NOT MATCH"); return; }
+  var key=safeKey(user);
+  var btn=document.getElementById("signupBtn");
+  btn.disabled=true; btn.textContent="CHECKING...";
+  usersRef.child(key).once("value",function(snap){
+    if(snap.exists()){ showErr("signupError","! USERNAME ALREADY TAKEN"); btn.disabled=false; btn.textContent="▶ CREATE ACCOUNT"; return; }
+    btn.textContent="SAVING...";
+    usersRef.child(key).set({username:user,password:pass,warnings:0,banned:false,createdAt:Date.now()},function(err){
+      btn.disabled=false; btn.textContent="▶ CREATE ACCOUNT";
+      if(err){ showErr("signupError","! SAVE FAILED: "+err.message); return; }
+      enterApp(user,false,true);
+    });
+  },function(err){ btn.disabled=false; btn.textContent="▶ CREATE ACCOUNT"; showErr("signupError","! DB ERROR: "+err.message); });
+}
+
+function doLogin(){
+  var user=document.getElementById("loginUser").value.trim();
+  var pass=document.getElementById("loginPass").value;
+  clearErr("loginError");
+  if(!user||!pass){ showErr("loginError","! FILL IN ALL FIELDS"); return; }
+  var key=safeKey(user);
+  var btn=document.getElementById("loginBtn");
+  btn.disabled=true; btn.textContent="CHECKING...";
+  usersRef.child(key).once("value",function(snap){
+    btn.disabled=false; btn.textContent="▶ ENTER ARCHIVE";
+    if(!snap.exists())    { showErr("loginError","! ACCOUNT NOT FOUND"); return; }
+    var d=snap.val();
+    if(d.banned)          { showErr("loginError","! ACCOUNT BANNED"); return; }
+    if(d.password!==pass) { showErr("loginError","! WRONG PASSWORD"); return; }
+    enterApp(d.username||user,false,false);
+  },function(err){ btn.disabled=false; btn.textContent="▶ ENTER ARCHIVE"; showErr("loginError","! DB ERROR: "+err.message); });
+}
+
+function doAdminPass(){
+  if(document.getElementById("adminPass").value!==ADMIN_PW){ showErr("adminPassError","! INVALID CODE"); return; }
+  clearErr("adminPassError");
+  document.getElementById("adminStep1").style.display="none";
+  document.getElementById("adminStep2").style.display="block";
+}
+function doAdminLogin(){
+  var u=document.getElementById("adminUser").value.trim();
+  if(!u){ showErr("adminUserError","! ENTER A USERNAME"); return; }
+  // Register admin username in firebase
+  var key=safeKey(u);
+  adminRef.child(key).set(u);
+  enterApp(u,true,false);
+}
+
+function enterApp(username,admin,isNew){
+  currentUser=username; isAdmin=admin;
+  document.getElementById("authModal").classList.remove("active");
+  document.getElementById("headerUsername").textContent=username;
+  document.getElementById("composeUsername").textContent=username;
+  document.getElementById("adminBadge").style.display=admin?"inline-block":"none";
+  showDialog("WELCOME"+(isNew?" NEW PLAYER":"")+"! "+username.toUpperCase()+(admin?" [ADMIN]":"")+"!");
+  if(isNew){
+    // Flash guidelines tab on next sign-up open but we already have user; show guidelines modal hint
+    setTimeout(highlightGuidelinesTab, 200);
+  }
+}
+
+function doLogout(){
+  currentUser=null; isAdmin=false; filterUser=null;
+  document.getElementById("authModal").classList.add("active");
+  document.getElementById("adminBadge").style.display="none";
+  document.getElementById("headerUsername").textContent="---";
+  document.getElementById("feedTitle").textContent="ALL POSTS";
+  document.getElementById("clearFilterBtn").style.display="none";
+  document.getElementById("myPostsBtn").classList.remove("active");
+  document.getElementById("adminStep1").style.display="block";
+  document.getElementById("adminStep2").style.display="none";
+  document.getElementById("adminPass").value="";
+  document.getElementById("adminUser").value="";
+  switchTab("login");
+}
+
+function doSubmit(){
+  var text=document.getElementById("postInput").value.trim();
+  if(!text||!currentUser) return;
+  var btn=document.getElementById("postBtn");
+  btn.disabled=true; btn.textContent="...";
+  postsRef.push({username:currentUser,body:text,timestamp:Date.now(),isAdmin:isAdmin},function(err){
+    btn.disabled=false; btn.textContent="POST ▶";
+    if(err){ showDialog("POST FAILED: "+err.message); return; }
+    document.getElementById("postInput").value="";
+    document.getElementById("charCount").textContent="0/280";
+  });
+}
+function doDeletePost(id){
+  postsRef.child(id).remove(function(err){
+    showDialog(err?"DELETE FAILED: "+err.message:"POST DELETED.");
+  });
+}
+
+function openWarnModal(u){
+  warnTarget=u;
+  document.getElementById("warnTargetInfo").textContent="TARGET: "+u.toUpperCase();
+  document.getElementById("warnReason").value="";
+  document.getElementById("warnModal").classList.add("active");
+}
+function closeWarnModal(){
+  warnTarget=null;
+  document.getElementById("warnModal").classList.remove("active");
+}
+function doWarn(){
+  if(!warnTarget||!isAdmin) return;
+  var reason=document.getElementById("warnReason").value.trim();
+  if(!reason){ showDialog("ENTER A REASON."); return; }
+  var key=safeKey(warnTarget);
+  usersRef.child(key).once("value",function(snap){
+    var count=((snap.exists()&&snap.val().warnings)||0)+1;
+    var upd={warnings:count};
+    if(count>=MAX_WARN) upd.banned=true;
+    usersRef.child(key).update(upd,function(err){
+      if(err){ showDialog("WARN FAILED: "+err.message); closeWarnModal(); return; }
+      if(count>=MAX_WARN){
+        allPosts.filter(function(p){return p.username===warnTarget;})
+          .forEach(function(p){postsRef.child(p.id).remove();});
+        showDialog(warnTarget.toUpperCase()+" BANNED (3/3 WARNINGS).");
+      } else {
+        showDialog("WARNING "+count+"/3 ISSUED TO "+warnTarget.toUpperCase());
+      }
+      closeWarnModal();
+    });
+  });
+}
+
+function isAdminUser(username){
+  // Check if username is in admin list or if post was flagged as admin
+  return adminUsers.indexOf(username) !== -1;
+}
+
+var COLORS=["#1a3a6a","#2a5c2a","#4a1a6a","#1a5a5c","#6a2a1a","#2a4a6a","#5a1a4a","#1a5a3a","#4a3a1a","#1a3a5c"];
+function getColor(u){ var h=0; for(var i=0;i<u.length;i++) h=(h*31+u.charCodeAt(i))&0xffffffff; return COLORS[Math.abs(h)%COLORS.length]; }
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+function timeAgo(ts){ var d=(Date.now()-ts)/1000; if(d<60) return"JUST NOW"; if(d<3600) return Math.floor(d/60)+"M AGO"; if(d<86400) return Math.floor(d/3600)+"H AGO"; if(d<604800) return Math.floor(d/86400)+"D AGO"; return new Date(ts).toLocaleDateString(); }
+
+function renderPosts(){
+  var c=document.getElementById("postsContainer");
+  var posts=filterUser?allPosts.filter(function(p){return p.username===filterUser;}):allPosts;
+  if(!posts.length){
+    c.innerHTML="<div class='empty-state'><span class='empty-icon'>▫</span>"+(filterUser?"NO POSTS FROM THIS USER.":"NO POSTS YET. BE THE FIRST!")+"</div>";
+    return;
+  }
+  c.innerHTML=posts.map(function(p){
+    var mine=currentUser&&p.username===currentUser;
+    var canDel=currentUser&&(isAdmin||mine);
+    var canWarn=isAdmin&&currentUser&&!mine;
+    var postIsAdmin = p.isAdmin || isAdminUser(p.username);
+    var cardClass = postIsAdmin ? "post-card card-admin" : "post-card card-normal";
+    var adminTag = postIsAdmin ? "<span class='admin-tag'>★ ADMIN</span>" : "";
+    var nameClass = postIsAdmin ? "post-username is-admin" : "post-username";
+    var foot="";
+    if(canDel) foot+="<button class='px-btn px-btn-red' style='font-size:0.28rem;padding:4px 8px' data-id='"+esc(p.id)+"' onclick='doDeletePost(this.dataset.id)'>DEL</button>";
+    if(canWarn) foot+="<button class='px-btn px-btn-gold' style='font-size:0.28rem;padding:4px 8px' data-u='"+esc(p.username)+"' onclick='openWarnModal(this.dataset.u)'>WARN</button>";
+    return "<div class='"+cardClass+"'>"+
+      "<div class='post-header'>"+
+        "<div class='post-avatar' style='background:"+getColor(p.username)+"'>"+esc(p.username).slice(0,2).toUpperCase()+"</div>"+
+        "<div class='post-name-block'>"+
+          "<span class='"+nameClass+"' data-user='"+esc(p.username)+"'>"+esc(p.username)+"</span>"+
+          (adminTag?"<span>"+adminTag+"</span>":"")+
+        "</div>"+
+        "<span class='post-timestamp'>"+timeAgo(p.timestamp)+"</span>"+
+      "</div>"+
+      "<div class='post-body-wrap'><div class='post-body'>"+esc(p.body)+"</div></div>"+
+      (foot?"<div class='post-footer'><div class='post-actions'>"+foot+"</div></div>":"")+
+    "</div>";
+  }).join("");
+  c.querySelectorAll(".post-username").forEach(function(el){
+    el.addEventListener("click",function(){ viewUser(el.dataset.user); });
+  });
+}
+
+function viewUser(u){ filterUser=u; document.getElementById("clearFilterBtn").style.display="inline-block"; document.getElementById("myPostsBtn").classList.toggle("active",u===currentUser); document.getElementById("feedTitle").textContent=u===currentUser?"MY POSTS":"POSTS BY "+u.toUpperCase(); renderPosts(); }
+function doToggleMine(){ filterUser===currentUser?doClearFilter():viewUser(currentUser); }
+function doClearFilter(){ filterUser=null; document.getElementById("clearFilterBtn").style.display="none"; document.getElementById("myPostsBtn").classList.remove("active"); document.getElementById("feedTitle").textContent="ALL POSTS"; renderPosts(); }
+
+var dlgTimer;
+function showDialog(msg){ var b=document.getElementById("dialogBox"); b.textContent=msg; b.classList.add("show"); clearTimeout(dlgTimer); dlgTimer=setTimeout(function(){ b.classList.remove("show"); },3200); }
+
+document.getElementById("postInput").addEventListener("input",function(){ document.getElementById("charCount").textContent=this.value.length+"/280"; });
+document.getElementById("loginUser").addEventListener("keydown",     function(e){ if(e.key==="Enter") doLogin(); });
+document.getElementById("loginPass").addEventListener("keydown",     function(e){ if(e.key==="Enter") doLogin(); });
+document.getElementById("signupConfirm").addEventListener("keydown", function(e){ if(e.key==="Enter") doSignup(); });
+document.getElementById("adminPass").addEventListener("keydown",     function(e){ if(e.key==="Enter") doAdminPass(); });
+document.getElementById("adminUser").addEventListener("keydown",     function(e){ if(e.key==="Enter") doAdminLogin(); });
+document.getElementById("warnModal").addEventListener("click",       function(e){ if(e.target===this) closeWarnModal(); });
+
+// On page load, auto-highlight guidelines tab for first-time visitors
+(function(){
+  var seen=false;
+  try{ seen=!!localStorage.getItem("ca_seen_v1"); } catch(e){}
+  if(!seen){
+    setTimeout(function(){
+      // pulse the signup tab to draw attention
+      var signupTab=document.querySelectorAll(".tab-btn")[1];
+      if(signupTab){ signupTab.style.background="var(--cyan)"; signupTab.style.color="var(--pixel-black)"; }
+      // and guidelines tab
+      var guideTab=document.getElementById("guideTabBtn");
+      if(guideTab){ guideTab.classList.add("highlight-once"); }
+      setTimeout(function(){
+        if(signupTab){ signupTab.style.background=""; signupTab.style.color=""; }
+      },3000);
+    },800);
+    try{ localStorage.setItem("ca_seen_v1","1"); } catch(e){}
+  }
+})();
+</script>
+</body>
+</html>
