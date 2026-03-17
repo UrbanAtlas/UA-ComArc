@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Community Archive · Brgy. Commonwealth</title>
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323:wght@400&display=swap" rel="stylesheet">
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
@@ -13,13 +13,11 @@
   --bg2:           #080614;
   --panel-bg:      #1a1030;
   --panel-border:  #3a2860;
-
   --scr-dark:   #1a0a4a;
   --scr-mid:    #4a20c8;
   --scr-light:  #7c50ff;
   --scr-pale:   #c8b0ff;
   --scr-cream:  #f0e8ff;
-
   --warm:        #ff6a00;
   --warm-dim:    #cc4800;
   --orange:      #ff8c00;
@@ -34,19 +32,15 @@
   --purple-dim:  #7030c0;
   --gold:        #ffd700;
   --gold-dim:    #c89400;
-
   --pixel-black: #050310;
   --pixel-white: #f0e8ff;
   --red:         #ff2050;
   --muted:       #6850a0;
-
   --font-pixel: 'Press Start 2P', monospace;
   --font-vt:    'VT323', monospace;
 }
-
 * { box-sizing: border-box; margin: 0; padding: 0; image-rendering: pixelated; }
 html { scrollbar-color: var(--scr-mid) var(--pixel-black); }
-
 body {
   font-family: var(--font-vt);
   background: var(--bg2);
@@ -56,7 +50,6 @@ body {
     repeating-linear-gradient(0deg,  transparent, transparent 23px, rgba(76,32,200,0.07) 24px),
     repeating-linear-gradient(90deg, transparent, transparent 23px, rgba(76,32,200,0.07) 24px);
 }
-
 body::before {
   content: '';
   position: fixed; inset: 0;
@@ -70,8 +63,6 @@ body::before {
   pointer-events: none;
   z-index: 9999;
 }
-
-/* ── LOADING SCREEN ── */
 #loadScreen {
   position: fixed; inset: 0;
   background: #080614;
@@ -109,8 +100,6 @@ body::before {
   color: var(--muted);
   animation: blink 0.8s step-end infinite;
 }
-
-/* ── PIXEL HELPERS ── */
 .pxborder { border: 3px solid var(--pixel-black); box-shadow: 4px 4px 0 var(--pixel-black); }
 .pxborder-sm { border: 2px solid var(--pixel-black); box-shadow: 2px 2px 0 var(--pixel-black); }
 .corner-tl, .corner-tr, .corner-bl, .corner-br {
@@ -121,8 +110,6 @@ body::before {
 .corner-tr { top: 3px; right: 3px; border-left: none; border-bottom: none; }
 .corner-bl { bottom: 3px; left: 3px; border-right: none; border-top: none; }
 .corner-br { bottom: 3px; right: 3px; border-left: none; border-top: none; }
-
-/* ── HEADER ── */
 header {
   background: linear-gradient(180deg, #2a0a50 0%, #120830 100%);
   border-bottom: 3px solid var(--scr-mid);
@@ -174,7 +161,6 @@ header {
 }
 .live-dot { width: 5px; height: 5px; background: var(--green); border: 1px solid var(--pixel-black); box-shadow: 0 0 6px var(--green); animation: blink 1.2s step-end infinite; }
 @keyframes blink { 50% { opacity: 0; } }
-
 .admin-badge {
   background: linear-gradient(135deg, var(--gold), var(--orange));
   color: var(--pixel-black);
@@ -185,7 +171,6 @@ header {
   box-shadow: 2px 2px 0 var(--pixel-black), 0 0 8px rgba(255,215,0,0.6);
   display: none;
 }
-
 .user-pill {
   background: var(--scr-dark);
   border: 2px solid var(--scr-mid);
@@ -202,8 +187,6 @@ header {
 .user-pill:active { transform: translate(1px,1px); box-shadow: 1px 1px 0 var(--pixel-black); }
 .user-pill .dot { width: 5px; height: 5px; background: var(--cyan); border: 1px solid var(--pixel-black); }
 .user-pill .exit { color: var(--muted); }
-
-/* ── MODAL OVERLAY ── */
 .modal-overlay {
   display: none;
   position: fixed; inset: 0;
@@ -213,8 +196,6 @@ header {
   padding: 1rem;
 }
 .modal-overlay.active { display: flex; }
-
-/* ── DIALOGUE PANEL ── */
 .dlg-panel {
   background: var(--scr-cream);
   border: 3px solid var(--pixel-black);
@@ -229,7 +210,6 @@ header {
   from { transform: scale(0.92) translateY(12px); opacity: 0; }
   to   { transform: scale(1) translateY(0); opacity: 1; }
 }
-
 .dlg-titlebar {
   background: linear-gradient(90deg, var(--scr-dark), #2a0a60);
   padding: 8px 14px 7px;
@@ -245,7 +225,6 @@ header {
 }
 .dlg-titlebar .ver { font-family: var(--font-pixel); font-size: 0.32rem; color: var(--cyan); }
 .dlg-body { padding: 1rem 1.1rem 1.2rem; }
-
 .conn-banner {
   font-family: var(--font-pixel);
   font-size: 0.28rem;
@@ -257,8 +236,6 @@ header {
   color: var(--scr-pale);
   display: block;
 }
-
-/* Tabs */
 .tab-row {
   display: flex; gap: 0;
   margin-bottom: 0.9rem;
@@ -279,7 +256,6 @@ header {
 .tab-btn:last-child { border-right: none; }
 .tab-btn.active { background: var(--scr-dark); color: var(--scr-pale); }
 .tab-btn:hover:not(.active) { background: var(--purple); color: var(--pixel-white); }
-/* highlight guidelines tab for new users */
 .tab-btn.highlight-once {
   animation: guideHighlight 1s steps(2) 3;
   background: var(--cyan);
@@ -289,11 +265,8 @@ header {
   0%,100% { background: var(--cyan); color: var(--pixel-black); }
   50% { background: var(--green); color: var(--pixel-black); }
 }
-
 .tab-content { display: none; }
 .tab-content.active { display: block; }
-
-/* Inputs */
 .px-label {
   font-family: var(--font-pixel);
   font-size: 0.33rem;
@@ -316,8 +289,6 @@ header {
 }
 .px-input:focus { background: #fff; border-color: var(--purple); box-shadow: 2px 2px 0 var(--purple-dim); }
 .px-input::placeholder { color: #9a88cc; font-size: 0.4rem; }
-
-/* Buttons */
 .px-btn {
   font-family: var(--font-pixel);
   font-size: clamp(0.35rem, 2vw, 0.45rem);
@@ -332,7 +303,6 @@ header {
 .px-btn:hover  { transform: translate(-1px,-1px); box-shadow: 4px 4px 0 var(--pixel-black); }
 .px-btn:active { transform: translate(2px,2px);   box-shadow: 1px 1px 0 var(--pixel-black); }
 .px-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
-
 .px-btn-green  { background: linear-gradient(135deg, var(--scr-mid), var(--purple)); color: var(--scr-pale); width: 100%; margin-top: 0.4rem; }
 .px-btn-gold   { background: linear-gradient(135deg, var(--gold), var(--orange)); color: var(--pixel-black); }
 .px-btn-red    { background: linear-gradient(135deg, var(--red), #c00030); color: #fff; }
@@ -341,7 +311,6 @@ header {
 .px-btn-cyan   { background: linear-gradient(135deg, var(--cyan-dim), var(--scr-mid)); color: var(--pixel-white); }
 .btn-row { display: flex; gap: 8px; margin-top: 0.5rem; }
 .btn-row .px-btn { flex: 1; }
-
 .error-msg {
   font-family: var(--font-pixel);
   font-size: 0.32rem;
@@ -353,8 +322,6 @@ header {
   display: none;
 }
 .error-msg.show { display: block; }
-
-/* ── GUIDELINES ── */
 .guide-scroll { max-height: 260px; overflow-y: auto; padding-right: 4px; }
 .guide-scroll::-webkit-scrollbar { width: 5px; }
 .guide-scroll::-webkit-scrollbar-track { background: #d0c8f0; }
@@ -399,11 +366,7 @@ header {
   text-align: center;
   line-height: 1.8;
 }
-
-/* ── MAIN LAYOUT ── */
 .container { max-width: 680px; margin: 0 auto; padding: 1rem 0.75rem 3rem; }
-
-/* ── COMPOSE BOX ── */
 .compose-box {
   background: var(--panel-bg);
   border: 3px solid var(--pixel-black);
@@ -443,8 +406,6 @@ header {
 .posting-as { font-family: var(--font-pixel); font-size: 0.28rem; color: var(--muted); flex: 1; }
 .posting-as span { color: var(--cyan); }
 #charCount { font-family: var(--font-pixel); font-size: 0.28rem; color: var(--muted); }
-
-/* ── FEED HEADER ── */
 .view-bar {
   display: flex; align-items: center; justify-content: space-between;
   margin-bottom: 1rem;
@@ -461,10 +422,7 @@ header {
 }
 .view-bar h2::after { content: ' ▼'; font-size: 0.38rem; color: var(--cyan); }
 .filter-row { display: flex; gap: 6px; flex-shrink: 0; }
-
-/* ── POST CARDS ── */
 .posts { display: flex; flex-direction: column; gap: 0.8rem; }
-
 .post-card {
   background: var(--panel-bg);
   border: 2px solid var(--pixel-black);
@@ -482,12 +440,10 @@ header {
 }
 .post-card.card-normal::before { background: var(--purple); }
 .post-card.card-admin::before  { background: linear-gradient(to bottom, var(--gold), var(--orange)); }
-
 @keyframes cardSlide {
   from { transform: translateX(-6px); opacity: 0; }
   to   { transform: translateX(0); opacity: 1; }
 }
-
 .post-header {
   background: linear-gradient(90deg, #120830 0%, var(--panel-bg) 100%);
   padding: 7px 10px 7px 14px;
@@ -555,8 +511,6 @@ header {
   border-top: 1px solid var(--scr-dark);
 }
 .post-actions { display: flex; gap: 5px; }
-
-/* ── LOADING / EMPTY ── */
 .loading {
   text-align: center; padding: 3rem 1rem;
   color: var(--scr-pale);
@@ -590,7 +544,6 @@ header {
 }
 @keyframes walkBob  { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
 @keyframes walkLegs { 0%,100% { left: 4px; }  50% { left: 12px; } }
-
 .empty-state {
   text-align: center; padding: 2.5rem 1rem;
   font-family: var(--font-pixel);
@@ -598,8 +551,6 @@ header {
   color: var(--muted);
 }
 .empty-icon { font-size: 1.8rem; margin-bottom: 0.75rem; display: block; opacity: 0.5; }
-
-/* ── DIALOGUE TOAST ── */
 .dialog-box {
   position: fixed; bottom: 1.5rem; left: 50%;
   transform: translateX(-50%) translateY(80px);
@@ -625,16 +576,10 @@ header {
   animation: blink 0.7s step-end infinite;
 }
 .dialog-box.show { transform: translateX(-50%) translateY(0); }
-
-/* ── WARN MODAL ── */
 #warnModal .dlg-panel { max-width: 300px; }
-
-/* ── SCROLLBAR ── */
 ::-webkit-scrollbar { width: 7px; }
 ::-webkit-scrollbar-track { background: var(--pixel-black); }
 ::-webkit-scrollbar-thumb { background: var(--scr-mid); border: 1px solid var(--pixel-black); }
-
-/* ── SUNSET SCENERY BANNER ── */
 .scenery-banner {
   width: 100%;
   position: relative;
@@ -645,8 +590,6 @@ header {
   box-shadow: 0 4px 0 var(--purple);
   image-rendering: pixelated;
 }
-
-/* ── FOOTER ── */
 .site-footer {
   text-align: center;
   padding: 1.5rem 1rem 2.5rem;
@@ -657,8 +600,6 @@ header {
   line-height: 2.5;
 }
 .site-footer span { color: var(--purple); }
-
-/* ── MOBILE TOUCH IMPROVEMENTS ── */
 @media (max-width: 480px) {
   header { height: 48px; padding: 0 0.75rem; }
   .container { padding: 0.75rem 0.6rem 3rem; }
@@ -673,7 +614,6 @@ header {
 </head>
 <body>
 
-<!-- LOADING SCREEN -->
 <div id="loadScreen">
   <div class="load-logo">
     KOMUNIDAD ARCHIVE
@@ -683,7 +623,6 @@ header {
   <div class="load-label">LOADING...</div>
 </div>
 
-<!-- AUTH MODAL -->
 <div class="modal-overlay active" id="authModal">
   <div class="dlg-panel">
     <div class="corner-tl"></div><div class="corner-tr"></div>
@@ -700,8 +639,6 @@ header {
         <button class="tab-btn" id="guideTabBtn" onclick="switchTab('guidelines')">RULES</button>
         <button class="tab-btn" onclick="switchTab('admin')">ADMIN</button>
       </div>
-
-      <!-- Login -->
       <div class="tab-content active" id="tab-login">
         <label class="px-label">▷ USERNAME</label>
         <input class="px-input" id="loginUser" placeholder="Username..." maxlength="24" autocomplete="off"/>
@@ -710,8 +647,6 @@ header {
         <div class="error-msg" id="loginError">!</div>
         <button class="px-btn px-btn-green" id="loginBtn" onclick="doLogin()">▶ ENTER ARCHIVE</button>
       </div>
-
-      <!-- Signup -->
       <div class="tab-content" id="tab-signup">
         <label class="px-label">▷ USERNAME</label>
         <input class="px-input" id="signupUser" placeholder="Choose username..." maxlength="24" autocomplete="off"/>
@@ -722,8 +657,6 @@ header {
         <div class="error-msg" id="signupError">!</div>
         <button class="px-btn px-btn-green" id="signupBtn" onclick="doSignup()">▶ CREATE ACCOUNT</button>
       </div>
-
-      <!-- Guidelines -->
       <div class="tab-content" id="tab-guidelines">
         <div class="guide-scroll">
           <div class="guide-rule">
@@ -760,8 +693,6 @@ header {
         </div>
         <button class="px-btn px-btn-cyan" style="width:100%;margin-top:0.75rem" onclick="switchTab('signup')">▶ I UNDERSTAND — SIGN UP</button>
       </div>
-
-      <!-- Admin -->
       <div class="tab-content" id="tab-admin">
         <div id="adminStep1">
           <label class="px-label">▷ ADMIN PASSWORD</label>
@@ -776,12 +707,10 @@ header {
           <button class="px-btn px-btn-gold" style="width:100%;margin-top:0.4rem" onclick="doAdminLogin()">▶ LOGIN AS ADMIN</button>
         </div>
       </div>
-
     </div>
   </div>
 </div>
 
-<!-- WARN MODAL -->
 <div class="modal-overlay" id="warnModal">
   <div class="dlg-panel" style="max-width:300px">
     <div class="corner-tl"></div><div class="corner-tr"></div>
@@ -799,7 +728,6 @@ header {
   </div>
 </div>
 
-<!-- HEADER -->
 <header>
   <div class="logo">
     <div class="logo-icon"></div>
@@ -819,10 +747,8 @@ header {
   </div>
 </header>
 
-<!-- SUNSET SCENERY BANNER (vibrant purple/blue/orange gradient) -->
 <div class="scenery-banner">
   <svg width="100%" height="140" viewBox="0 0 800 140" preserveAspectRatio="xMidYMax meet" xmlns="http://www.w3.org/2000/svg" style="position:absolute;bottom:0;left:0;width:100%;image-rendering:pixelated">
-    <!-- Sky bands — vivid purple-to-orange sunset -->
     <rect x="0" y="0"  width="800" height="8" fill="#0d0030"/>
     <rect x="0" y="8"  width="800" height="8" fill="#200058"/>
     <rect x="0" y="16" width="800" height="8" fill="#3a0078"/>
@@ -836,11 +762,9 @@ header {
     <rect x="0" y="80" width="800" height="8" fill="#f8b000"/>
     <rect x="0" y="88" width="800" height="8" fill="#fcd000"/>
     <rect x="0" y="96" width="800" height="8" fill="#ffe060"/>
-    <!-- Glowing sun -->
     <ellipse cx="400" cy="100" rx="38" ry="20" fill="#ffee44" opacity="0.5"/>
     <ellipse cx="400" cy="100" rx="30" ry="15" fill="#ffee44"/>
     <ellipse cx="400" cy="100" rx="22" ry="11" fill="#fff488"/>
-    <!-- Star dots -->
     <rect x="50"  y="6"  width="2" height="2" fill="#e0c0ff" opacity="0.9"/>
     <rect x="120" y="12" width="2" height="2" fill="#c0e0ff" opacity="0.8"/>
     <rect x="200" y="4"  width="2" height="2" fill="#e0c0ff" opacity="0.9"/>
@@ -849,12 +773,9 @@ header {
     <rect x="580" y="14" width="2" height="2" fill="#c0e0ff" opacity="0.7"/>
     <rect x="700" y="8"  width="2" height="2" fill="#ffffff" opacity="0.9"/>
     <rect x="750" y="18" width="2" height="2" fill="#e0c0ff" opacity="0.7"/>
-    <!-- Silhouette hills -->
     <polygon points="0,108 60,76 120,92 180,68 240,84 290,70 340,88 380,72 420,80 460,66 510,82 560,72 610,86 660,74 720,88 780,76 800,84 800,108" fill="#1a0040" opacity="0.9"/>
-    <!-- Ground -->
     <rect x="0" y="104" width="800" height="36" fill="#0d0028"/>
     <rect x="0" y="114" width="800" height="4"  fill="#1a0040"/>
-    <!-- Buildings left -->
     <rect x="30"  y="90" width="24" height="18" fill="#120030"/>
     <rect x="28"  y="88" width="28" height="4"  fill="#0a001a"/>
     <rect x="34"  y="93" width="4" height="4" fill="#b060ff" opacity="0.8"/>
@@ -865,7 +786,6 @@ header {
     <rect x="72"  y="84" width="4" height="4" fill="#b060ff" opacity="0.7"/>
     <rect x="64"  y="92" width="4" height="4" fill="#00e5ff" opacity="0.8"/>
     <rect x="72"  y="92" width="4" height="4" fill="#ffd700" opacity="0.6"/>
-    <!-- Tall tower left -->
     <rect x="110" y="60" width="12" height="46" fill="#0e0028"/>
     <rect x="108" y="58" width="16" height="4"  fill="#080018"/>
     <rect x="114" y="64" width="4" height="4" fill="#b060ff" opacity="0.9"/>
@@ -874,17 +794,14 @@ header {
     <rect x="114" y="88" width="4" height="4" fill="#b060ff" opacity="0.5"/>
     <rect x="115" y="52" width="2" height="8"  fill="#ff3090" opacity="0.9"/>
     <rect x="114" y="50" width="4" height="2"  fill="#ff3090"/>
-    <!-- Water tower -->
     <rect x="150" y="80" width="4" height="24" fill="#0a0018"/>
     <polygon points="144,80 162,80 158,70 148,70" fill="#1a0038"/>
     <rect x="146" y="68" width="12" height="4" fill="#260050"/>
-    <!-- House cluster center-left -->
     <rect x="170" y="90" width="20" height="18" fill="#120030"/>
     <polygon points="170,90 180,80 190,90" fill="#200050"/>
     <rect x="178" y="94" width="4" height="14" fill="#0a001a"/>
     <rect x="172" y="92" width="4" height="4" fill="#b060ff" opacity="0.8"/>
     <rect x="184" y="92" width="4" height="4" fill="#ffd700" opacity="0.9"/>
-    <!-- Center tall building -->
     <rect x="230" y="72" width="18" height="36" fill="#180040"/>
     <rect x="228" y="70" width="22" height="4"  fill="#0e0028"/>
     <rect x="233" y="76" width="4" height="4" fill="#b060ff" opacity="0.9"/>
@@ -892,13 +809,11 @@ header {
     <rect x="233" y="84" width="4" height="4" fill="#ffd700" opacity="0.9"/>
     <rect x="241" y="84" width="4" height="4" fill="#b060ff" opacity="0.7"/>
     <rect x="233" y="92" width="4" height="4" fill="#00e5ff" opacity="0.8"/>
-    <!-- Trees center-left -->
     <rect x="270" y="90" width="8" height="18" fill="#0a0020"/>
     <polygon points="266,90 274,72 282,90" fill="#120030"/>
     <polygon points="268,84 274,68 280,84" fill="#1a0040"/>
     <rect x="290" y="92" width="8" height="16" fill="#0a0020"/>
     <polygon points="286,92 294,76 302,92" fill="#120030"/>
-    <!-- Center-right houses -->
     <rect x="430" y="92" width="18" height="16" fill="#100028"/>
     <polygon points="430,92 439,82 448,92" fill="#1c0040"/>
     <rect x="437" y="96" width="4" height="12" fill="#08000f"/>
@@ -907,20 +822,17 @@ header {
     <polygon points="450,92 458,84 466,92" fill="#1c0040"/>
     <rect x="456" y="96" width="4" height="12" fill="#08000f"/>
     <rect x="452" y="94" width="4" height="4" fill="#b060ff" opacity="0.8"/>
-    <!-- Mid tower right -->
     <rect x="510" y="68" width="14" height="40" fill="#140030"/>
     <rect x="508" y="66" width="18" height="4"  fill="#0a001a"/>
     <rect x="513" y="72" width="4" height="4" fill="#00e5ff" opacity="0.9"/>
     <rect x="513" y="80" width="4" height="4" fill="#ffd700" opacity="0.8"/>
     <rect x="513" y="88" width="4" height="4" fill="#b060ff" opacity="0.7"/>
     <rect x="516" y="60" width="2" height="8"  fill="#ff3090" opacity="0.9"/>
-    <!-- Trees right -->
     <rect x="580" y="90" width="8" height="18" fill="#0a0020"/>
     <polygon points="576,90 584,72 592,90" fill="#110028"/>
     <polygon points="578,84 584,68 590,84" fill="#1a0040"/>
     <rect x="600" y="92" width="8" height="16" fill="#0a0020"/>
     <polygon points="596,92 604,76 612,92" fill="#120030"/>
-    <!-- Far right buildings -->
     <rect x="660" y="74" width="16" height="32" fill="#160038"/>
     <rect x="658" y="72" width="20" height="4"  fill="#0a001a"/>
     <rect x="663" y="78" width="4" height="4" fill="#b060ff" opacity="0.9"/>
@@ -933,14 +845,11 @@ header {
     <rect x="724" y="80" width="4" height="4" fill="#ffd700" opacity="0.9"/>
     <rect x="725" y="52" width="2" height="8"  fill="#ff3090" opacity="0.9"/>
     <rect x="724" y="50" width="4" height="2"  fill="#ff3090"/>
-    <!-- Birds -->
     <path d="M160 34 L163 31 L166 34" stroke="#0a001a" stroke-width="1.5" fill="none" opacity="0.7"/>
     <path d="M168 32 L171 29 L174 32" stroke="#0a001a" stroke-width="1.5" fill="none" opacity="0.7"/>
     <path d="M560 28 L563 25 L566 28" stroke="#0a001a" stroke-width="1.5" fill="none" opacity="0.6"/>
-    <!-- Ground glow -->
     <rect x="0" y="104" width="800" height="4"  fill="#8000ff" opacity="0.2"/>
     <rect x="300" y="104" width="200" height="8" fill="#ffd700" opacity="0.1"/>
-    <!-- Road markings -->
     <rect x="100" y="120" width="30" height="3" fill="#3a0080" opacity="0.5"/>
     <rect x="200" y="120" width="30" height="3" fill="#3a0080" opacity="0.5"/>
     <rect x="380" y="120" width="40" height="3" fill="#3a0080" opacity="0.5"/>
@@ -949,9 +858,7 @@ header {
   </svg>
 </div>
 
-<!-- MAIN -->
 <div class="container">
-  <!-- Compose -->
   <div class="compose-box">
     <div class="corner-tl" style="border-color:var(--purple)"></div>
     <div class="corner-tr" style="border-color:var(--purple)"></div>
@@ -971,8 +878,6 @@ header {
       </div>
     </div>
   </div>
-
-  <!-- Feed -->
   <div class="view-bar">
     <h2 id="feedTitle">ALL POSTS</h2>
     <div class="filter-row">
@@ -982,7 +887,6 @@ header {
         style="display:none;font-size:0.3rem;padding:5px 8px">◀ ALL</button>
     </div>
   </div>
-
   <div class="posts" id="postsContainer">
     <div class="loading">
       <div class="sprite-loader"></div>
@@ -991,7 +895,6 @@ header {
   </div>
 </div>
 
-<!-- Footer -->
 <footer class="site-footer">
   COMMUNITY ARCHIVE · PATCH <span>1.3</span> · BRY. COMMONWEALTH<br>
   QUEZON CITY · METRO MANILA · PILIPINAS
@@ -1016,20 +919,19 @@ header {
   },120);
 })();
 
-// ── Firebase ──
+// ── Firebase config — NEW PROJECT ──
 var firebaseConfig = {
-  apiKey:            "AIzaSyCHdPje41cr4GQPR1FDPLW7BLWE9UJvJdg",
-  authDomain:        "archive-forum.firebaseapp.com",
-  databaseURL:       "https://archive-forum-default-rtdb.asia-southeast1.firebasedatabase.app",
-  projectId:         "archive-forum",
-  storageBucket:     "archive-forum.firebasestorage.app",
-  messagingSenderId: "618978096207",
-  appId:             "1:618978096207:web:16e6919a48a1689cd4663a"
+  apiKey:            "AIzaSyD2yEVA8NKfEUxk11oYnBoqhkUyyQWg_Cg",
+  authDomain:        "urban-atlas-archive.firebaseapp.com",
+  databaseURL:       "https://urban-atlas-archive-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId:         "urban-atlas-archive",
+  storageBucket:     "urban-atlas-archive.firebasestorage.app",
+  messagingSenderId: "937984295804",
+  appId:             "1:937984295804:web:a18c321a848abd7def1af9"
 };
 
 var ADMIN_PW  = "AdminUnlock8126";
 var MAX_WARN  = 3;
-var ADMIN_USERS_KEY = "ca_admin_users";
 var currentUser = null;
 var isAdmin     = false;
 var filterUser  = null;
@@ -1057,18 +959,16 @@ window.onload=function(){
   } catch(e){
     setBanner("INIT ERROR: "+e.message,"#2a0018","#ffaaaa"); return;
   }
-  // Load admin list
   adminRef.on("value",function(snap){
     adminUsers=[];
     if(snap.exists()) snap.forEach(function(c){ adminUsers.push(c.val()); });
   });
-  db.ref(".info/connected").on("value",function(snap){
-    if(snap.val()===true){
-      setBanner("CONNECTED ✓","#0a1a0a","var(--green)");
-      setTimeout(function(){document.getElementById("connBanner").style.display="none";},2000);
-    } else {
-      setBanner("OFFLINE — CHECK NETWORK","#2a0018","#ff8080");
-    }
+  // Use a simple test read instead of .info/connected
+  db.ref("users").limitToFirst(1).once("value",function(){
+    setBanner("CONNECTED ✓","#0a1a0a","var(--green)");
+    setTimeout(function(){document.getElementById("connBanner").style.display="none";},2000);
+  },function(err){
+    setBanner("ERROR: "+err.message,"#2a0018","#ff8080");
   });
   postsRef.orderByChild("timestamp").on("value",function(snap){
     allPosts=[];
@@ -1093,7 +993,6 @@ function switchTab(tab){
   });
 }
 
-// Highlight guidelines tab for new signup users
 function highlightGuidelinesTab(){
   var btn=document.getElementById("guideTabBtn");
   btn.classList.add("highlight-once");
@@ -1150,7 +1049,6 @@ function doAdminPass(){
 function doAdminLogin(){
   var u=document.getElementById("adminUser").value.trim();
   if(!u){ showErr("adminUserError","! ENTER A USERNAME"); return; }
-  // Register admin username in firebase
   var key=safeKey(u);
   adminRef.child(key).set(u);
   enterApp(u,true,false);
@@ -1163,10 +1061,7 @@ function enterApp(username,admin,isNew){
   document.getElementById("composeUsername").textContent=username;
   document.getElementById("adminBadge").style.display=admin?"inline-block":"none";
   showDialog("WELCOME"+(isNew?" NEW PLAYER":"")+"! "+username.toUpperCase()+(admin?" [ADMIN]":"")+"!");
-  if(isNew){
-    // Flash guidelines tab on next sign-up open but we already have user; show guidelines modal hint
-    setTimeout(highlightGuidelinesTab, 200);
-  }
+  if(isNew){ setTimeout(highlightGuidelinesTab, 200); }
 }
 
 function doLogout(){
@@ -1196,6 +1091,7 @@ function doSubmit(){
     document.getElementById("charCount").textContent="0/280";
   });
 }
+
 function doDeletePost(id){
   postsRef.child(id).remove(function(err){
     showDialog(err?"DELETE FAILED: "+err.message:"POST DELETED.");
@@ -1236,7 +1132,6 @@ function doWarn(){
 }
 
 function isAdminUser(username){
-  // Check if username is in admin list or if post was flagged as admin
   return adminUsers.indexOf(username) !== -1;
 }
 
@@ -1296,16 +1191,13 @@ document.getElementById("adminPass").addEventListener("keydown",     function(e)
 document.getElementById("adminUser").addEventListener("keydown",     function(e){ if(e.key==="Enter") doAdminLogin(); });
 document.getElementById("warnModal").addEventListener("click",       function(e){ if(e.target===this) closeWarnModal(); });
 
-// On page load, auto-highlight guidelines tab for first-time visitors
 (function(){
   var seen=false;
   try{ seen=!!localStorage.getItem("ca_seen_v1"); } catch(e){}
   if(!seen){
     setTimeout(function(){
-      // pulse the signup tab to draw attention
       var signupTab=document.querySelectorAll(".tab-btn")[1];
       if(signupTab){ signupTab.style.background="var(--cyan)"; signupTab.style.color="var(--pixel-black)"; }
-      // and guidelines tab
       var guideTab=document.getElementById("guideTabBtn");
       if(guideTab){ guideTab.classList.add("highlight-once"); }
       setTimeout(function(){
